@@ -32,25 +32,26 @@
       <input type="file" id="photoInput" accept="image/*" capture="environment" />
       <div class="loader" id="loader">AIが歴史を解析中...</div>
     </div>
-<!--  -->
+
     <div class="story-card" id="storyCard">
+      <div class="story-image" id="storyImage"></div>
       <div class="story-era" id="storyEra"></div>
       <h2 class="story-title" id="storyTitle"></h2>
       <p class="story-text" id="storyText"></p>
     </div>
 
     <div class="tools">
-      <label>Размер <input type="range" id="sz" min="35" max="95" value="65"></label>
-      <label><input type="checkbox" id="sg" checked> Подпись от руки</label>
+      <label><span id="sizeLabel">Size</span> <input type="range" id="sz" min="35" max="95" value="65"></label>
+      <label><input type="checkbox" id="sg" checked> <span id="handwritingLabel">Handwritten caption</span></label>
     </div>
-    <p class="say" id="say" role="status">Сначала отсканируйте достопримечательность, затем наведите курсор на страницу и нажмите, чтобы поставить штамп.</p>
+    <p class="say" id="say" role="status">Scan a landmark first, then hover over a page and click to place a stamp.</p>
     <div class="book" id="book" aria-live="polite"></div>
     <div class="nav">
-      <button id="prev" type="button">Назад</button>
+      <button id="prev" type="button">Previous</button>
       <div class="count" id="count"></div>
-      <button id="next" type="button">Вперёд</button>
+      <button id="next" type="button">Next</button>
     </div>
-    <button class="reset" id="reset" type="button">Очистить блокнот</button>
+    <button class="reset" id="reset" type="button">Clear notebook</button>
 
   </main>
 

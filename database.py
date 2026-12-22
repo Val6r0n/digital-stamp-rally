@@ -4,7 +4,7 @@ def init_db():
   conn = sqlite3.connect("stamp_rally.db")
   cursor = conn.cursor()
     
-  # Справочник доступных штампов (5 карточек на твоём столе)
+  # Catalog of available stamps
   cursor.execute("""
     CREATE TABLE IF NOT EXISTS spots (
         slug TEXT PRIMARY KEY,
@@ -13,7 +13,7 @@ def init_db():
     )
   """)
     
-  # Паспорт пользователя (полученные штампы и истории)
+  # User passport (collected stamps and stories)
   cursor.execute("""
     CREATE TABLE IF NOT EXISTS user_passport (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,4 +31,4 @@ def init_db():
 
 if __name__ == "__main__":
   init_db()
-  print("База stamp_rally.db готова.")
+  print("stamp_rally.db is ready.")

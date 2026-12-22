@@ -17,6 +17,28 @@ const i18n = {
     landmarkNotRecognized: "日本の名所を認識できませんでした",
     connectionError: "サーバーに接続できませんでした",
     fileMissing: "ファイルが選択されていません",
+    size: "サイズ",
+    handwriting: "手書きのキャプション",
+    say: "まず名所をスキャンし、ページにカーソルを置いてクリックするとスタンプを押せます。",
+    previous: "前へ",
+    next: "次へ",
+    clearNotebook: "ノートをクリア",
+    processing: "写真を処理しています...",
+    processFailed: "写真を処理できませんでした。もう一度お試しください。",
+    landmarkFailed: "名所を認識できませんでした。別の写真をお試しください。",
+    recognized: "認識しました",
+    placeHint: "ページにカーソルを置いてクリックするとスタンプを押せます。",
+    stampRemoved: "スタンプを削除しました。",
+    deleteHint: "選択したスタンプを削除するには×をクリックしてください。",
+    scanHint: "スタンプを選択するには、まず名所をスキャンしてください。",
+    stampPlaced: "スタンプを押しました。次の場所をスキャンしてスタンプを追加してください。",
+    resetConfirm: "もう一度クリックするとすべてのスタンプを削除します",
+    emptyPage: "このページはまだ空です。ページをクリックしてスタンプを押してください。",
+    spread: "見開き",
+    of: "/",
+    stamps: "スタンプ",
+    stampAria: "スタンプ",
+    deleteStampAria: "スタンプを削除",
   },
   en: {
     title: "🏯 History Stamp Rally",
@@ -32,6 +54,28 @@ const i18n = {
     landmarkNotRecognized: "Could not recognize a Japanese landmark",
     connectionError: "Could not connect to the server",
     fileMissing: "No file was selected",
+    size: "Size",
+    handwriting: "Handwritten caption",
+    say: "Scan a landmark first, then hover over a page and click to place a stamp.",
+    previous: "Previous",
+    next: "Next",
+    clearNotebook: "Clear notebook",
+    processing: "Processing photo...",
+    processFailed: "Could not process the photo. Please try again.",
+    landmarkFailed: "Could not recognize a landmark. Please try another photo.",
+    recognized: "Recognized",
+    placeHint: "Hover over the page and click to place the stamp.",
+    stampRemoved: "Stamp removed.",
+    deleteHint: "Click the x to delete the selected stamp.",
+    scanHint: "Scan a landmark first to select a stamp.",
+    stampPlaced: "Stamp placed. Scan the next landmark to add another.",
+    resetConfirm: "Click again to remove all stamps",
+    emptyPage: "This page is empty. Click the page to place a stamp.",
+    spread: "Spread",
+    of: "of",
+    stamps: "Stamps",
+    stampAria: "Stamp",
+    deleteStampAria: "Delete stamp",
   },
   ru: {
     title: "🏯 Исторический Стамп-Ралли",
@@ -47,6 +91,28 @@ const i18n = {
     landmarkNotRecognized: "Не удалось распознать достопримечательность Японии",
     connectionError: "Не удалось подключиться к серверу",
     fileMissing: "Файл не выбран",
+    size: "Размер",
+    handwriting: "Подпись от руки",
+    say: "Сначала отсканируйте достопримечательность, затем наведите курсор на страницу и нажмите, чтобы поставить штамп.",
+    previous: "Назад",
+    next: "Вперёд",
+    clearNotebook: "Очистить блокнот",
+    processing: "Обрабатываю фото...",
+    processFailed: "Не удалось обработать фото. Попробуйте ещё раз.",
+    landmarkFailed: "Не удалось распознать достопримечательность. Попробуйте другое фото.",
+    recognized: "Распознано",
+    placeHint: "Наведите курсор на страницу и нажмите, чтобы поставить штамп.",
+    stampRemoved: "Штамп удалён.",
+    deleteHint: "Крестик удаляет выбранный штамп.",
+    scanHint: "Сначала отсканируйте достопримечательность, чтобы выбрать штамп.",
+    stampPlaced: "Штамп поставлен. Отсканируйте следующее место, чтобы добавить новый.",
+    resetConfirm: "Нажмите ещё раз, чтобы удалить все штампы",
+    emptyPage: "Здесь пока пусто. Нажмите на страницу, чтобы поставить штамп.",
+    spread: "Разворот",
+    of: "из",
+    stamps: "Штампов",
+    stampAria: "Штамп",
+    deleteStampAria: "Удалить штамп",
   },
 };
 
@@ -69,6 +135,13 @@ function updateLanguage(lang) {
   document.querySelectorAll(".lang-switch button").forEach((button) => {
     button.classList.toggle("active", button.dataset.lang === currentLang);
   });
+  document.getElementById("sizeLabel").textContent = text.size;
+  document.getElementById("handwritingLabel").textContent = text.handwriting;
+  document.getElementById("say").textContent = text.say;
+  document.getElementById("prev").textContent = text.previous;
+  document.getElementById("next").textContent = text.next;
+  document.getElementById("reset").textContent = text.clearNotebook;
+  if (typeof render === "function") render();
 }
 
 function renderStory(story) {
@@ -106,6 +179,7 @@ async function translateCurrentStory() {
     }
     renderStory(currentStory);
   } catch (err) {
+    console.error(err);
     alert(getTranslations(currentLang).connectionError);
     renderStory(currentStory);
   } finally {
@@ -141,7 +215,7 @@ document.getElementById("photoInput").addEventListener("change", async (e) => {
   document.getElementById("book").classList.remove("placing");
   loader.style.display = "block";
   card.style.display = "none";
-  say("Обрабатываю фото...");
+  say(getTranslations(currentLang).processing);
 
   const formData = new FormData();
   formData.append("photo", file);
@@ -152,10 +226,10 @@ document.getElementById("photoInput").addEventListener("change", async (e) => {
     const res = await fetch("/api/scan", { method: "POST", body: formData });
     const data = await res.json();
     if (data.error) {
-      say("Не удалось обработать фото. Попробуйте ещё раз.");
+      say(getTranslations(currentLang).processFailed);
       alert(getTranslations(currentLang).connectionError);
     } else if (!data.is_japanese_landmark) {
-      say("Не удалось распознать достопримечательность. Попробуйте другое фото.");
+      say(getTranslations(currentLang).landmarkFailed);
       alert(getTranslations(currentLang).landmarkNotRecognized);
     } else {
       currentStory = {
@@ -168,19 +242,22 @@ document.getElementById("photoInput").addEventListener("change", async (e) => {
         slug: data.spot_slug,
         name: data.title,
         fact: data.hidden_episode,
-        stampText: data.stamp_text || data.title,
+        stampText: data.pendingStamp || data.title,
         design: {
           r: +((Math.random() * 16) - 8).toFixed(1),
           c: COLO[Math.random() * COLO.length | 0],
           k: Math.random() * 4 | 0,
         },
       };
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      document.getElementById("storyImage").replaceChildren(img);
       renderStory(currentStory);
       render();
-      say(`Распознано: ${pendingLandmark.name}. Наведите курсор на страницу и нажмите, чтобы поставить штамп.`);
+      say(`${getTranslations(currentLang).recognized}: ${pendingLandmark.name}. ${getTranslations(currentLang).placeHint}`);
     }
   } catch (err) {
-    say("Не удалось обработать фото. Попробуйте ещё раз.");
+    say(getTranslations(currentLang).processFailed);
     alert(getTranslations(currentLang).connectionError);
   } finally {
     loader.style.display = "none";
@@ -209,8 +286,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
 const $=i=>document.getElementById(i);
 const say=t=>$('say').textContent=t;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-const short=t=>new Date(t).toLocaleDateString('ru-RU');
+const fmt=t=>new Date(t).toLocaleDateString(
+ currentLang === 'ru' ? 'ru-RU' : currentLang === 'ja' ? 'ja-JP' : 'en-US',
+ {day:'numeric',month:'long',year:'numeric'}
+);
+const short=t=>new Date(t).toLocaleDateString(
+ currentLang === 'ru' ? 'ru-RU' : currentLang === 'ja' ? 'ja-JP' : 'en-US'
+);
 const total=()=>{const m=Math.max(-1,...data.stamps.map(s=>s.p));return Math.floor(Math.max(m,0)/2)+(m<0?1:2)};
 let cursorPage=null,cursorX=0,cursorY=0;
 
@@ -237,7 +319,7 @@ function refreshCursorPreview(){
 function stamp(e,hit){
  const label=e.stampText||e.n;
  const fs=Math.max(8,Math.min(15,170/label.length));
- return `<svg class="stamp ${hit?'hit':''}" viewBox="0 0 200 200" style="color:${e.c};--r:${e.r}deg" role="img" aria-label="Штамп: ${esc(e.n)}">
+ return `<svg class="stamp ${hit?'hit':''}" viewBox="0 0 200 200" style="color:${e.c};--r:${e.r}deg" role="img" aria-label="${esc(getTranslations(currentLang).stampAria)}: ${esc(e.n)}">
  <g filter="url(#rough)" fill="none" stroke="currentColor">
  <circle cx="100" cy="100" r="95" stroke-width="5"/>
  <circle cx="100" cy="100" r="84" stroke-width="9" stroke-dasharray="3 5"/>
@@ -253,17 +335,18 @@ function pageHTML(p,hit){
  return data.stamps.filter(e=>e.p===p).map(e=>
   `<div class="st ${sel===e.id?'sel':''}" data-id="${e.id}" style="--x:${e.x*100}%;--y:${e.y*100}%;--w:${e.sz}%">${stamp(e,e.id===hit)}`+
   (e.sg?`<div class="note"><b>${esc(e.n)}</b>${fmt(e.t)}</div>`:'')+
-  (sel===e.id?`<button class="x" data-del="${e.id}" type="button" aria-label="Удалить штамп">×</button>`:'')+`</div>`).join('');
+  (sel===e.id?`<button class="x" data-del="${e.id}" type="button" aria-label="${esc(getTranslations(currentLang).deleteStampAria)}">×</button>`:'')+`</div>`).join('');
 }
 function render(dir,hit){
  const a=sp*2,b=a+1,none=!data.stamps.some(e=>e.p===a||e.p===b);
+ const text=getTranslations(currentLang);
  $('book').innerHTML=
-  `<div class="page l" data-p="${a}">${pageHTML(a,hit)}${none?'<div class="empty">Здесь пока пусто. Нажмите на страницу, чтобы поставить штамп</div>':''}<i class="pn">${a+1}</i></div>`+
+  `<div class="page l" data-p="${a}">${pageHTML(a,hit)}${none?`<div class="empty">${esc(text.emptyPage)}</div>`:''}<i class="pn">${a+1}</i></div>`+
   `<div class="page r" data-p="${b}">${pageHTML(b,hit)}<i class="pn">${b+1}</i></div>`;
  $('book').classList.toggle('placing',Boolean(pendingLandmark));
  cursorPage=null;
  if(dir)document.querySelector(dir>0?'.r':'.l').classList.add(dir>0?'next':'prev');
- $('count').innerHTML=`Разворот ${sp+1} из ${total()}<br>Штампов: ${data.stamps.length}`;
+ $('count').innerHTML=`${text.spread} ${sp+1} ${text.of} ${total()}<br>${text.stamps}: ${data.stamps.length}`;
  $('prev').disabled=sp===0;$('next').disabled=sp>=total()-1;
 }
 function go(d){const n=sp+d;if(n<0||n>=total())return;sp=n;sel=null;render(d)}
@@ -283,12 +366,12 @@ $('book').addEventListener('pointerleave',()=>{
 
 $('book').addEventListener('click',e=>{
  const del=e.target.closest('[data-del]');
- if(del){data.stamps=data.stamps.filter(s=>s.id!==del.dataset.del);sel=null;save();render();say('Штамп удалён.');return}
+ if(del){data.stamps=data.stamps.filter(s=>s.id!==del.dataset.del);sel=null;save();render();say(getTranslations(currentLang).stampRemoved);return}
  const pg=e.target.closest('.page');if(!pg)return;
  const st=e.target.closest('.st');
  if(!pendingLandmark){
-  if(st){sel=sel===st.dataset.id?null:st.dataset.id;say('Крестик удаляет выбранный штамп.')}
-  else{sel=null;say('Сначала отсканируйте достопримечательность, чтобы выбрать штамп.')}
+  if(st){sel=sel===st.dataset.id?null:st.dataset.id;say(getTranslations(currentLang).deleteHint)}
+  else{sel=null;say(getTranslations(currentLang).scanHint)}
   render();return;
  }
  const sz=+$('sz').value,sg=$('sg').checked,pos=placement(pg,e.clientX,e.clientY);
@@ -300,7 +383,7 @@ $('book').addEventListener('click',e=>{
  });
  pendingLandmark=null;cursorPage=null;
  sel=null;save();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
- say('Штамп поставлен. Отсканируйте следующее место, чтобы добавить новый.');
+ say(getTranslations(currentLang).stampPlaced);
  render(0,id);
 });
 let x0=null;
@@ -308,8 +391,9 @@ $('book').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:tr
 $('book').addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)go(dx<0?1:-1)});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 $('reset').onclick=function(){
- if(!rs){rs=true;this.textContent='Нажмите ещё раз, чтобы удалить все штампы';setTimeout(()=>{rs=false;this.textContent='Очистить блокнот'},3500);return}
- data={stamps:[]};save();rs=false;this.textContent='Очистить блокнот';sp=0;sel=null;render();
+ const text=getTranslations(currentLang);
+ if(!rs){rs=true;this.textContent=text.resetConfirm;setTimeout(()=>{rs=false;this.textContent=text.clearNotebook},3500);return}
+ data={stamps:[]};save();rs=false;this.textContent=text.clearNotebook;sp=0;sel=null;render();
 };
 render();
 

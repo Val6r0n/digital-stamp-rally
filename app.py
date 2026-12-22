@@ -17,7 +17,7 @@ try:
     conn.execute("ALTER TABLE user_passport ADD COLUMN stamp_text TEXT DEFAULT ''")
     conn.commit()
 except sqlite3.OperationalError:
-    pass  # Колонка уже существует
+    pass  # The column already exists
 conn.close()
 
 
@@ -38,7 +38,7 @@ def get_passport():
 @app.route("/api/scan", methods=["POST"])
 def scan_landmark():
     if "photo" not in request.files:
-        return jsonify({"error": "Файл не передан"}), 400
+        return jsonify({"error": "No file was provided"}), 400
 
     photo = request.files["photo"]
     lang = request.form.get("lang", "ja")
