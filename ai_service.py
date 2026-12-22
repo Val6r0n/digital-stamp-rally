@@ -19,12 +19,12 @@ MODEL_TIERS = {
 }
 
 class LandmarkResponse(BaseModel):
-    is_japanese_landmark: bool  # True, если на фото достопримечательность Японии
-    spot_slug: str              # Короткий ID на английском в snake_case (напр. "osaka_castle")
-    pendingStamp: str             # Короткое название для печати (до 8 символов, напр. "大阪城")
-    title: str                  # Полное название на выбранном языке
-    era: str                    # Историческая эпоха или год постройки
-    hidden_episode: str         # Малоизвестный исторический факт (2–3 предложения)
+    is_japanese_landmark: bool  # True if the photo shows a Japanese landmark
+    spot_slug: str              # Short English snake_case ID (for example, "osaka_castle")
+    pendingStamp: str             # Short name for the stamp (up to 8 characters, for example, "大阪城")
+    title: str                  # Full name in the selected language
+    era: str                    # Historical era or year of construction
+    hidden_episode: str         # Lesser-known historical fact (2-3 sentences)
 
 class TranslatedLandmarkResponse(BaseModel):
     title: str
@@ -63,8 +63,8 @@ def recognize_spot(
     lang: str = "ja",
     history_level: int = 1,
 ) -> LandmarkResponse:
-    """Распознать место с глубиной исторической справки от 1 до 3.
-    Передавайте сюда значение, полученное из JS/HTML: 1 — начальный, 2 — средний, 3 — продвинутый.
+    """Recognize a landmark with a history depth from 1 to 3.
+    Pass the value from JS/HTML: 1 = beginner, 2 = intermediate, 3 = advanced.
     """
     image_part = _prepare_image(image_path)
     try:
@@ -74,19 +74,19 @@ def recognize_spot(
     history_level = max(1, min(3, history_level))
 
     depth_instructions = {
-        1: "Дай простую справку в 1–2 коротких предложениях без сложных деталей.",
-        2: "Дай содержательную справку в 2–3 предложениях, добавив важный исторический контекст.",
-        3: "Дай подробную справку в 4–6 предложениях с малоизвестным фактом, датами или историческими связями.",
+        1: "Provide a simple overview in 1-2 short sentences without complex details.",
+        2: "Provide a substantial overview in 2-3 sentences with important historical context.",
+        3: "Provide a detailed overview in 4-6 sentences with a lesser-known fact, dates, or historical connections.",
     }
     prompt = (
-        f"Определи, изображена ли на фото реальная достопримечательность Японии "
-        f"(храм, святилище, замок, башня, исторический район, природный памятник и т.д.). "
-        f"Если это не достопримечательность Японии, установи is_japanese_landmark = false, "
-        f"а остальные поля оставь пустыми. Если это японская достопримечательность, "
-        f"установи is_japanese_landmark = true, придумай единый canonical spot_slug "
-        f"на английском в snake_case, в pendingStamp напиши короткое название на японском "
-        f"для круглой печати (максимум 7–8 иероглифов), а title, era и hidden_episode "
-        f"напиши строго на языке: {lang}. {depth_instructions[history_level]}"
+        f"Determine whether the photo shows a real Japanese landmark "
+        f"(a temple, shrine, castle, tower, historic district, natural monument, etc.). "
+        f"If it is not a Japanese landmark, set is_japanese_landmark = false "
+        f"and leave all other fields empty. If it is a Japanese landmark, "
+        f"set is_japanese_landmark = true, create a canonical spot_slug "
+        f"in English snake_case, and write a short Japanese name in pendingStamp "
+        f"for a circular stamp (maximum 7-8 characters). Write title, era, and hidden_episode "
+        f"strictly in this language: {lang}. {depth_instructions[history_level]}"
     )
 
     last_error = None

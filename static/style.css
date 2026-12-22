@@ -176,13 +176,20 @@ h1 { font-size: 15px; }
   cursor: pointer;
 }
 
+.story-image img{
+  max-width: 50vh;
+  max-height: 50vh;
+  display: block;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
 /*  */
 :root{--bg:#e9e2d6;--ink:#2b2622;--muted:#6f655a;--paper:#cfb68f;--edge:#b89c73;--btn:#2b2622;--btn-ink:#f3ece0;--hand:#2a2a33;--field:#f6efe3;
 --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 8px 28px}
 h1{font:700 27px/1.1 "Caveat",cursive;margin:4px 0 8px;text-align:center}
 .tools{width:100%;max-width:760px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}
